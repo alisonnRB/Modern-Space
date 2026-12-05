@@ -1,59 +1,41 @@
-'use client';
+"use client";
 
 import { useState } from "react";
 import Image from "next/image";
 
 export default function Pimage({ product }) {
-
-    const [imagens, setImagens] = useState(1);
+    const [selected, setSelected] = useState(0);
+    // Demo: o catálogo tem uma foto só por produto, repetida nas três miniaturas.
+    const images = [product.src, product.src, product.src];
 
     return (
-        <span className="h-full w-[40%] relative ml-10 flex flex-row ">
-
-            <div className="w-40 h-full flex flex-col justify-center items-center gap-8">
-                <div className={`w-[40%] cursor-pointer ${imagens == 1 ? "opacity-100" : "opacity-30"}`} onClick={() => { setImagens(1) }}>
-                    <Image
-                        src={product.src}
-                        alt=""
-                        objectFit="contain"
-                        quality={100}
-                        className="max-h-[90%]"
-                    />
-                </div>
-
-                <div className={`w-[40%] cursor-pointer ${imagens == 2 ? "opacity-100" : "opacity-30"}`} onClick={() => { setImagens(2) }}>
-                    <Image
-                        src={product.src}
-                        alt=""
-                        objectFit="contain"
-                        quality={100}
-                        className="max-h-[90%]"
-                    />
-                </div>
-
-                <div className={`w-[40%] ${imagens == 3 ? "opacity-100" : "opacity-30"}`} onClick={() => { setImagens(3) }}>
-                    <Image
-                        src={product.src}
-                        alt=""
-                        objectFit="contain"
-                        quality={100}
-                        className="max-h-[90%]"
-                    />
-                </div>
+        <div className="flex min-w-0 flex-col-reverse items-center gap-4 sm:flex-row sm:gap-8">
+            <div className="flex justify-center gap-4 sm:flex-col sm:gap-8">
+                {images.map((src, index) => (
+                    <button
+                        key={index}
+                        type="button"
+                        aria-label={`Ver imagem ${index + 1}`}
+                        aria-pressed={selected === index}
+                        onClick={() => setSelected(index)}
+                        className={`relative size-16 transition-opacity lg:size-20 ${selected === index ? "opacity-100" : "opacity-30 hover:opacity-70"}`}
+                    >
+                        <Image src={src} alt="" fill sizes="80px" className="object-contain" />
+                    </button>
+                ))}
             </div>
 
-            <div className="w-full h-full flex flex-col justify-center items-center">
-
+            <div className="relative h-[45svh] min-h-72 w-full flex-1 lg:h-[34rem]">
                 <Image
-                    src={product.src}
-                    alt=""
-                    objectFit="contain"
-                    quality={100}
-                    className="scale-125"
+                    src={images[selected]}
+                    alt={product.alt || product.nome}
+                    fill
+                    priority
+                    quality={90}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    className="object-contain"
                 />
-
             </div>
-
-        </span>
-    )
+        </div>
+    );
 }

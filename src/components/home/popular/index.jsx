@@ -1,31 +1,18 @@
-import "./index.css";
-
 import CardProduto from "@/components/card_produto";
-import products from '@/script/produtos';
+import products from "@/script/produtos";
 
 export default function Popular() {
-    const popularProducts = () => {
-        const list = []
-        for (let i = 0; i < 3; i++) {
-            let item = products.produtos[i]
-            let card = <CardProduto item={item} key={i} />
-            list.push(card);
-        }
-
-        return list
-    }
-
     return (
+        <section className="my-16 flex flex-col items-center px-6 lg:my-[10%]">
+            <h2 className="mb-6 text-3xl font-medium lg:mb-12 lg:text-4xl">POPULARES</h2>
 
-        <section className="mt-[15%] mb-[15%] flex flex-col items-center">
-            <h1 className="popular-title font-medium flex justify-center mb-[5%]">POPULARES</h1>
-
-            <span className="container-products px-[7%] w-[90%] gap-x-[10%] gap-y-[8%]">
-
-                {popularProducts()}
-
-            </span>
-
+            <div className="grid w-full max-w-6xl grid-cols-1 justify-items-center gap-10 sm:grid-cols-3 sm:gap-[6%]">
+                {products.produtos.slice(0, 3).map((item) => (
+                    <div key={item.nome} className="flex w-full max-w-xs justify-center">
+                        <CardProduto item={item} />
+                    </div>
+                ))}
+            </div>
         </section>
     );
 }

@@ -1,56 +1,51 @@
-@import url('https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,200..800;1,200..800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import "tailwindcss";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@theme {
+    --color-bg: #DFDED9;
+    --color-main: #8F9484;
+    --color-main-dark: #5F6455;
+    --color-dark: #22211F;
+    --color-motion: #CBCAC5;
 
-body,
-html {
-  margin: 0;
-  padding: 0;
-  outline: none;
-  overflow-x: hidden;
-  scroll-behavior: smooth;
+    --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    --font-karla: var(--font-karla-src), ui-sans-serif, system-ui, sans-serif;
 }
 
-body {
-  background-color: #DFDED9;
-  width: 100dvw;
-  height: 100dvh;
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: var(--color-bg);
+        overflow-x: clip;
+    }
+
+    p, h1, h2, h3, h4, h5, h6, button, input {
+        font-family: var(--font-karla);
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-main);
+        outline-offset: 2px;
+    }
 }
 
-p,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-button,
-textarea,
-input {
-  font-family: "Karla", sans-serif;
-  outline: none;
-  resize: none;
+@utility text-vertical {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
 }
 
-.inter {
-  font-family: "Inter", sans-serif;
-}
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 
-
-@media screen and (min-width: 2500px) {
-  body {
-    padding-inline: calc(100vw - 2500px);
-  }
-}
-
-::-webkit-scrollbar {
-  background-color: transparent;
-  width: 3px;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: #000000;
+    * {
+        transition: none !important;
+    }
 }

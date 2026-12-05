@@ -1,37 +1,36 @@
-import "./index.css"
+import Image from "next/image";
+import Link from "next/link";
 
-import Image from "next/image"
-import Link from "next/link"
+import AddToCart from "@/components/ui/add_to_cart";
+import { finalPrice, formatPrice, productHref } from "@/script/format";
 
 export default function CardProduto({ item }) {
     return (
-        <div className="flex flex-col container-card gap-[3%]">
+        <article className="flex h-full w-full flex-col">
+            <Link href={productHref(item)} className="group flex flex-1 flex-col">
+                <div className="relative aspect-4/5 w-full">
+                    <div className="absolute inset-x-0 bottom-0 h-[65%] bg-motion" />
+                    <Image
+                        src={item.src}
+                        alt={item.alt || item.nome}
+                        fill
+                        sizes="(min-width: 1280px) 20vw, (min-width: 768px) 30vw, 50vw"
+                        className="object-contain object-bottom p-[3%] transition-transform duration-300 group-hover:scale-105"
+                    />
+                </div>
 
-            <div className="bg-motion motion relative">
-                <Image
-                    src={item.src}
-                    alt=""
-                    objectFit="contain"
-                    quality={100}
-                    className="max-h-[98%]"
-                />
-            </div>
+                <h3 className="mt-3 text-sm font-medium text-main-dark sm:text-base">{item.nome}</h3>
 
-            <div className="flex flex-col gap-[1%] h-[30%]">
-                <p className="product-name font-medium text-main">{item.nome}</p>
+                <p className="flex flex-wrap gap-x-3 text-sm sm:text-base">
+                    <span className="font-bold text-dark">{formatPrice(finalPrice(item))}</span>
+                    {item.desconto > 0 && <s className="text-main">{formatPrice(item.price)}</s>}
+                </p>
+            </Link>
 
-                <span className="flex gap-[5%]">
-                    <p className="product-name font-bold text-dark">R$ {" " + ((item.price - (item.price * item.desconto)).toFixed(2)).replace('.', ',')}</p>
-                    {item.desconto != 0 ? <p className="product-name font-medium text-main line-through ">R$ {" " + ((item.price).toFixed(2)).replace('.', ',')}</p> : null}
-                </span>
-
-                <Link href={`/produto/${encodeURIComponent(item.nome)}`}>
-                    <button className="min-w-full border-solid border-dark border-[1px] inter py-[3%] px-[2%] product-name text-nowrap">
-                        ADICIONAR AO CARRINHO
-                    </button>
-                </Link>
-            </div>
-
-        </div>
-    )
+            <AddToCart
+                product={item}
+                className="mt-2 w-full border border-dark px-2 py-2 text-xs hover:bg-dark hover:text-bg sm:text-sm"
+            />
+        </article>
+    );
 }

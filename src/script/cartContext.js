@@ -1,86 +1,96 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useMemo, useState, useSyncExternalStore } from "react";
+import { findProduct } from "@/script/produtos";
+import { finalPrice } from "@/script/format";
 
-const CartContext = createContext();
+// No localStorage ficam só nome e quantidade: preço e imagem vêm sempre do
+// catálogo, então um carrinho salvo não fica desatualizado após um novo build.
+const KEY = "cart";
+const listeners = new Set();
+let memory = "[]";
+
+const read = () => {
+    try {
+        return localStorage.getItem(KEY) ?? "[]";
+    } catch {
+        return memory;
+    }
+};
+
+const parse = (raw) => {
+    try {
+        const data = JSON.parse(raw);
+        return Array.isArray(data)
+            ? data.filter((i) => findProduct(i?.nome) && Number.isInteger(i.quantity) && i.quantity > 0)
+            : [];
+    } catch {
+        return [];
+    }
+};
+
+const update = (change) => {
+    memory = JSON.stringify(change(parse(read())).map(({ nome, quantity }) => ({ nome, quantity })));
+    try {
+        localStorage.setItem(KEY, memory);
+    } catch {
+        // Armazenamento indisponível: o carrinho dura só enquanto a aba estiver aberta.
+    }
+    listeners.forEach((listener) => listener());
+};
+
+const subscribe = (listener) => {
+    listeners.add(listener);
+    window.addEventListener("storage", listener);
+    return () => {
+        listeners.delete(listener);
+        window.removeEventListener("storage", listener);
+    };
+};
+
+const addItemToCart = ({ nome }, amount = 1) =>
+    update((items) =>
+        items.some((i) => i.nome === nome)
+            ? items.map((i) => (i.nome === nome ? { ...i, quantity: i.quantity + amount } : i))
+            : [...items, { nome, quantity: amount }]
+    );
+
+const removeItemFromCart = ({ nome }) =>
+    update((items) =>
+        items
+            .map((i) => (i.nome === nome ? { ...i, quantity: i.quantity - 1 } : i))
+            .filter((i) => i.quantity > 0)
+    );
+
+const removeItemAllFromCart = ({ nome }) => update((items) => items.filter((i) => i.nome !== nome));
+
+const CartContext = createContext(null);
 
 export const CartProvider = ({ children }) => {
-    const [cart, setCart] = useState([]);
-    const [isClient, setIsClient] = useState(false);
-    const [total, setTotal] = useState(0);
+    const raw = useSyncExternalStore(subscribe, read, () => "[]");
+    const [isOpen, setOpen] = useState(false);
 
-    useEffect(() => {
-        setIsClient(true);
-        const storedCart = localStorage.getItem('cart');
-        if (storedCart) {
-            setCart(JSON.parse(storedCart));
-        }
-    }, []);
-
-    useEffect(() => {
-        if (isClient) {
-            localStorage.setItem('cart', JSON.stringify(cart));
-            updateTotal();
-        }
-    }, [cart, isClient]);
-
-    const updateTotal = () => {
-        const newTotal = cart.reduce((acc, cartItem) => acc + ((parseFloat(cartItem.price) - (parseFloat(cartItem.price) * cartItem.desconto)) * cartItem.quantity), 0);
-        setTotal(newTotal);
-    };
-
-    const addItemToCart = (item) => {
-        setCart((prevCart) => {
-            const itemIndex = prevCart.findIndex(cartItem => cartItem.nome === item.nome);
-
-            if (itemIndex > -1) {
-                const updatedCart = prevCart.map((cartItem, index) => {
-                    if (index === itemIndex) {
-                        return { ...cartItem, quantity: cartItem.quantity + 1 };
-                    }
-                    return cartItem;
-                });
-                return updatedCart;
-            } else {
-                return [...prevCart, { ...item, quantity: 1 }];
-            }
-        });
-    };
-
-    const removeItemFromCart = (item) => {
-        setCart((prevCart) => {
-            const itemIndex = prevCart.findIndex(cartItem => cartItem.nome === item.nome);
-
-            if (itemIndex > -1) {
-                const updatedCart = prevCart.map((cartItem, index) => {
-                    if (index === itemIndex) {
-                        if (cartItem.quantity > 1) {
-                            return { ...cartItem, quantity: cartItem.quantity - 1 };
-                        } else {
-                            return null;
-                        }
-                    }
-                    return cartItem;
-                }).filter(cartItem => cartItem !== null);
-                return updatedCart;
-            }
-            return prevCart;
-        });
-    };
-
-    const removeItemAllFromCart = (item) => {
-        setCart((prevCart) => {
-            const updatedCart = prevCart.filter(cartItem => cartItem.nome !== item.nome);
-            return updatedCart;
-        });
-    };
-
-    const getTotalItemsCount = () => {
-        return cart.reduce((total, cartItem) => total + cartItem.quantity, 0);
-    };
+    const cart = useMemo(
+        () => parse(raw).map(({ nome, quantity }) => ({ ...findProduct(nome), quantity })),
+        [raw]
+    );
+    const total = cart.reduce((sum, item) => sum + finalPrice(item) * item.quantity, 0);
+    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
 
     return (
-        <CartContext.Provider value={{ cart, total, addItemToCart, removeItemFromCart, removeItemAllFromCart, getTotalItemsCount }}>
+        <CartContext.Provider
+            value={{
+                cart,
+                total,
+                count,
+                isOpen,
+                openCart: () => setOpen(true),
+                closeCart: () => setOpen(false),
+                addItemToCart,
+                removeItemFromCart,
+                removeItemAllFromCart,
+            }}
+        >
             {children}
         </CartContext.Provider>
     );

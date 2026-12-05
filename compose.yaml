@@ -1,0 +1,22 @@
+services:
+  web:
+    build:
+      context: .
+      target: runner
+    image: modern-space
+    ports:
+      - "${PORT:-3000}:3000"
+    restart: unless-stopped
+
+  # Desenvolvimento com hot reload: docker compose --profile dev up dev
+  dev:
+    build:
+      context: .
+      target: dev
+    image: modern-space:dev
+    profiles: ["dev"]
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public

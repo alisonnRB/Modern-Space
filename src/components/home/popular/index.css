@@ -1,9 +1,0 @@
-.container-products {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(20%, 1fr));
-    justify-items: center;
-}
-
-.popular-title {
-    font-size: clamp(0px, 5vw, 2.5rem);
-}

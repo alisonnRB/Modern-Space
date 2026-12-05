@@ -1,35 +1,48 @@
-'use client';
+import Link from "next/link";
+import { notFound } from "next/navigation";
 
-import { notFound } from 'next/navigation';
-import produtos from '@/script/produtos';
+import Pimage from "@/components/produto_image";
+import InfoProduct from "@/components/card_info_produto";
+import { findProduct } from "@/script/produtos";
 
-import Pimage from '@/components/produto_image';
-import Info_product from '@/components/card_info_produto';
+export async function generateMetadata({ params }) {
+    const { slug } = await params;
+    return { title: findProduct(decodeURIComponent(slug))?.nome ?? "Produto" };
+}
 
-export default function Menu({ params }) {
-    const { slug } = params;
-    const decodedNome = decodeURIComponent(slug);
-
-    const product = produtos.produtos.find(produto => produto.nome === decodedNome);
+export default async function ProductPage({ params }) {
+    const { slug } = await params;
+    const product = findProduct(decodeURIComponent(slug));
 
     if (!product) {
         notFound();
     }
 
     return (
-        <main className="flex flex-col bg-bg">
-
-            <div className='relative h-[90vh] w-[100vw] mt-20 mb-20'>
-                <div className='text-motion absolute h-[100%] w-[100%] flex justify-center items-center overflow-clip z-0'>
-                    <h1 className='text-[35em] font-extrabold'>ATELIER</h1>
-                </div>
-
-                <span className='flex flex-row z-10 w-full h-full justify-around'>
-                    <Pimage product={product} />
-                    <Info_product product={product} />
-                </span>
+        <main className="pt-16">
+            <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-8">
+                <Link href="/store/produtos" className="inline-block py-2 text-sm text-main-dark hover:text-dark">
+                    &larr; Voltar à loja
+                </Link>
             </div>
 
+            <section className="relative isolate overflow-clip py-4 lg:py-16">
+                <p aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[12%] -z-10 flex select-none justify-center whitespace-nowrap text-[32vw] font-extrabold leading-none text-motion lg:top-1/2 lg:-translate-y-1/2 lg:text-[min(35vw,35rem)]">
+                    ATELIER
+                </p>
+
+                <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-8 lg:grid-cols-[3fr_2fr] lg:gap-16">
+                    <Pimage product={product} />
+                    <InfoProduct key={product.nome} product={product} />
+                </div>
+            </section>
+
+            {product.descricao && (
+                <section className="mx-auto max-w-3xl px-6 py-12 lg:py-20">
+                    <h2 className="mb-4 text-2xl font-medium text-dark">DESCRIÇÃO</h2>
+                    <p className="border-l-4 border-main pl-4 leading-relaxed text-dark">{product.descricao}</p>
+                </section>
+            )}
         </main>
     );
 }

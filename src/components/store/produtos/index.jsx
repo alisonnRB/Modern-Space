@@ -1,48 +1,29 @@
-'use client';
+import Link from "next/link";
+import CardProduto from "@/components/card_produto";
+import produtos from "@/script/produtos";
 
-import './index.css';
-
-import CardProduto from '@/components/card_produto';
-import produtos from '@/script/produtos.js';
-
-import { useSearchParams } from 'next/navigation';
-
-export default function Menu() {
-    const searchParams = useSearchParams();
-
-    const search = searchParams.get('Search') ? searchParams.get('Search') : "";
-    const type = searchParams.get('type') ? searchParams.get('type') : "all";
-
-    const Produtos = () => {
-        const list = []
-
-        for (let i = 0; i < produtos.produtos.length; i++) {
-            let item = produtos.produtos[i]
-            if (((item.nome).toLowerCase()).includes((search).toLowerCase())) {
-                if (type == "all") {
-                    let card = <CardProduto item={item} key={i} />
-                    list.push(card);
-                } else {
-                    if (item.categoria == type) {
-                        let card = <CardProduto item={item} key={i} />
-                        list.push(card);
-                    }
-                }
-            }
-        }
-
-        if (list.length === 0) {
-            return <h1>DON&apos;T HAVE MORE</h1>
-        }
-
-        return list
-    };
+export default function Produtos({ search, type }) {
+    const term = search.toLowerCase();
+    const list = produtos.produtos.filter(
+        (item) => item.nome.toLowerCase().includes(term) && (type === "all" || item.categoria === type)
+    );
 
     return (
-        <section className="w-full flex justify-center pb-[10%] bg-bg">
-            <main className="menuGrid px-[7%] w-[90%] gap-x-[10%] gap-y-[8%]">
-                {Produtos()}
-            </main>
-        </section >
+        <section className="mx-auto w-full max-w-6xl px-4 pb-20 pt-8 sm:px-8">
+            {list.length === 0 ? (
+                <div className="flex flex-col items-center gap-4 py-16 text-center">
+                    <p className="text-lg text-dark">Nenhum produto encontrado.</p>
+                    <Link href="/store/produtos" scroll={false} className="border border-dark px-5 py-3 text-sm">
+                        VER TODOS OS PRODUTOS
+                    </Link>
+                </div>
+            ) : (
+                <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 md:grid-cols-4">
+                    {list.map((item) => (
+                        <CardProduto key={item.nome} item={item} />
+                    ))}
+                </div>
+            )}
+        </section>
     );
 }

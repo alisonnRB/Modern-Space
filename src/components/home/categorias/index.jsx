@@ -1,5 +1,3 @@
-import "./index.css"
-
 import Image from "next/image";
 import Link from "next/link";
 
@@ -8,61 +6,34 @@ import Escritorio from "@/assets/home/categoriaEscritorio.png";
 import Quarto from "@/assets/home/categoriaQuarto.png";
 import Sala from "@/assets/home/categoriaSala.png";
 
+const categories = [
+    { type: "quarto", label: "QUARTO", image: Quarto },
+    { type: "cozinha", label: "COZINHA", image: Cozinha },
+    { type: "escritorio", label: "ESCRITÓRIO", image: Escritorio },
+    { type: "sala", label: "SALA DE ESTAR", image: Sala },
+];
+
 export default function Categorias() {
     return (
-        <section className="w-full flex justify-center items-center mt-[15%] px-[6%]">
+        <section className="mx-auto mt-16 w-full max-w-7xl px-4 sm:px-[6%] lg:mt-[10%]">
+            <h2 className="px-1 pb-1 text-3xl font-medium text-dark lg:text-4xl">CATEGORIAS</h2>
 
-            <div className="flex flex-col">
-
-                <span className="px-[1%]">
-                    <h1 className="categorie-legend text-dark font-medium">CATEGORIAS</h1>
-                </span>
-
-                <nav className="categorias text-white">
-
-                    <Link href="/store/produtos?type=quarto">
+            <nav aria-label="Categorias" className="grid grid-cols-2 gap-y-1 md:grid-cols-4">
+                {categories.map(({ type, label, image }) => (
+                    <Link key={type} href={`/store/produtos?type=${type}`} className="group relative block aspect-[3/4] md:aspect-[328/783]">
                         <Image
-                            src={Quarto}
-                            objectFit="contain"
-                            quality={100}
+                            src={image}
+                            alt=""
+                            fill
+                            sizes="(min-width: 768px) 25vw, 50vw"
+                            className="object-cover transition-[filter] duration-300 group-hover:brightness-125"
                         />
-
-                        <h2 className="categorie-title relative bottom-[25%] left-[-38%] font-bold">QUARTO</h2>
+                        <span className="absolute bottom-[6%] left-[9%] rotate-180 text-sm font-bold text-white [writing-mode:vertical-rl] lg:text-base">
+                            {label}
+                        </span>
                     </Link>
-
-                    <Link href="/store/produtos?type=cozinha">
-                        <Image
-                            src={Cozinha}
-                            objectFit="contain"
-                            quality={100}
-                        />
-
-                        <h2 className="categorie-title relative bottom-[25%] left-[-38%] font-bold">COZINHA</h2>
-                    </Link>
-
-                    <Link href="/store/produtos?type=escritorip">
-                        <Image
-                            src={Escritorio}
-                            objectFit="contain"
-                            quality={100}
-                        />
-
-                        <h2 className="categorie-title relative bottom-[25%] left-[-38%] font-bold">ESCRITÓRIO</h2>
-                    </Link>
-
-                    <Link href="/store/produtos?type=sala">
-                        <Image
-                            src={Sala}
-                            objectFit="contain"
-                            quality={100}
-                        />
-
-                        <h2 className="categorie-title relative bottom-[25%] left-[-38%] font-bold">SALA DE ESTAR</h2>
-                    </Link>
-
-                </nav>
-            </div>
-
+                ))}
+            </nav>
         </section>
     );
 }

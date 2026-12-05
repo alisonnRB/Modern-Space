@@ -5,13 +5,13 @@ import Promotion from '@/components/home/promotion';
 import Popular from '@/components/home/popular';
 
 export default function Home() {
-  return (
-    <main className="">
-      <Capa />
-      <About />
-      <Categorias />
-      <Promotion />
-      <Popular />
-    </main>
-  );
+    return (
+        <main>
+            <Capa />
+            <About />
+            <Categorias />
+            <Promotion />
+            <Popular />
+        </main>
+    );
 }

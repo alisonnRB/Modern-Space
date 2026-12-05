@@ -1,48 +1,33 @@
 "use client";
 
-import "./index.css";
-
-import Image from "next/image";
-import search from "@/assets/header/search.svg";
 import { useState } from "react";
-import { useSearchParams } from 'next/navigation';
 import { useRouter } from "next/navigation";
 
-export default function Search() {
-    const [open, setOpen] = useState(false);
-    const [searchValue, setSearchValue] = useState("");
+export default function Search({ onClose }) {
+    const [value, setValue] = useState("");
     const router = useRouter();
-    const searchParams = useSearchParams();
-
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        const type = searchParams.get('type') ? searchParams.get('type') : "all";
-        router.push(`/store/produtos?Search=${searchValue}&type=${type}`);
+        const type = new URLSearchParams(window.location.search).get("type") || "all";
+        router.push(`/store/produtos?${new URLSearchParams({ Search: value.trim(), type })}`);
+        onClose();
     };
 
     return (
-        <>
-            <span onClick={() => setOpen(true)}>
-                <Image
-                    src={search}
-                    className="min-w-[70%] w-[70%]"
-                    alt="Search icon"
-                />
-            </span>
-
-            {!open ? null
-
-                : (
-                    <form className="fixed w-[100%] box flex justify-center pl-[10%]" onSubmit={handleSubmit}>
-                        <input
-                            type="text"
-                            className="pl-[1em] margin-auto rounded-sm"
-                            value={searchValue}
-                            onChange={(e) => setSearchValue(e.target.value)}
-                        />
-                    </form>
-                )}
-        </>
+        <form role="search" className="mx-auto flex max-w-xl gap-2 px-3 pb-3" onSubmit={handleSubmit} onKeyDown={(e) => e.key === "Escape" && onClose()}>
+            <input
+                type="search"
+                aria-label="Buscar produtos"
+                placeholder="Buscar produtos..."
+                autoFocus
+                className="min-w-0 flex-1 rounded-sm bg-white px-3 py-2 text-base text-dark"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+            />
+            <button type="submit" className="rounded-sm bg-bg px-4 text-sm font-semibold text-dark">
+                BUSCAR
+            </button>
+        </form>
     );
 }
